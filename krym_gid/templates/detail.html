@@ -1,0 +1,103 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ attraction.name }} — Крым Гид{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('catalog.list_attractions', category_slug=attraction.category.slug) }}"
+       class="text-decoration-none small">
+        ← Назад в раздел «{{ attraction.category.name }}»
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <span class="badge bg-secondary mb-2">{{ attraction.category.name }}</span>
+                        <h1 class="h3 mb-0">{{ attraction.name }}</h1>
+                    </div>
+
+                    {% if current_user.is_authenticated %}
+                    <form method="post" action="{{ url_for('profile.toggle_favorite', attraction_id=attraction.id) }}">
+                        {% if is_favorite %}
+                        <button type="submit" class="btn btn-warning btn-sm">★ В Избранном (убрать)</button>
+                        {% else %}
+                        <button type="submit" class="btn btn-outline-primary btn-sm">☆ Добавить в Избранное</button>
+                        {% endif %}
+                    </form>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-sm">
+                        Войдите, чтобы сохранить в Избранное
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if wiki_data.image_url %}
+                <div class="mb-3">
+                    <img src="{{ wiki_data.image_url }}" alt="{{ attraction.name }}" class="attraction-img" referrerpolicy="no-referrer">
+                    <div class="text-muted small mt-1">Изображение загружено через Wikipedia API</div>
+                </div>
+                {% endif %}
+
+                <h2 class="h5 mt-3">Описание объекта</h2>
+                {% if wiki_data.extract %}
+                <p>{{ wiki_data.extract }}</p>
+                {% if wiki_data.page_url %}
+                <p class="small text-muted mb-0">
+                    Источник данных (API):
+                    <a href="{{ wiki_data.page_url }}" target="_blank" rel="noopener">статья в Википедии</a>
+                </p>
+                {% endif %}
+                {% else %}
+                <p>{{ attraction.short_description }}</p>
+                <p class="small text-muted mb-0">Показано локальное описание из базы данных (внешнее API недоступно).</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header fw-bold">Характеристики</div>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Регион:</span>
+                    <strong>{{ attraction.region }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Тип доступа:</span>
+                    <strong>{{ attraction.access_type }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Режим работы:</span>
+                    <span class="text-end">{{ attraction.work_hours }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Координаты:</span>
+                    <span>{{ attraction.latitude }}, {{ attraction.longitude }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Просмотров на сайте:</span>
+                    <strong>{{ views_count }}</strong>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header fw-bold">Погода на месте (Open-Meteo API)</div>
+            <div class="card-body small">
+                {% if weather_data %}
+                <p class="h4 mb-1">{{ weather_data.temperature }} °C</p>
+                <p class="mb-1">{{ weather_data.description }}</p>
+                <p class="text-muted mb-0">Скорость ветра: {{ weather_data.windspeed }} км/ч</p>
+                {% else %}
+                <p class="text-muted mb-0">Данные о погоде временно недоступны.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

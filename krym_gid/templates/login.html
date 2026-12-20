@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в аккаунт — Крым Гид{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3 text-center">Вход в аккаунт</h1>
+                <form method="post" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label for="login_input" class="form-label">Логин или Email</label>
+                        <input type="text" id="login_input" name="login_input" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль</label>
+                        <input type="password" id="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Войти</button>
+                    </div>
+                </form>
+                <hr>
+                <p class="text-center small mb-0">
+                    Ещё нет аккаунта?
+                    <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

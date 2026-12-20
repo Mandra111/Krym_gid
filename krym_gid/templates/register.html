@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Крым Гид{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3 text-center">Регистрация пользователя</h1>
+                <form method="post" action="{{ url_for('auth.register') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Имя пользователя (логин)</label>
+                        <input type="text" id="username" name="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Электронная почта</label>
+                        <input type="email" id="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль (не менее 6 символов)</label>
+                        <input type="password" id="password" name="password" class="form-control" minlength="6" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">Повторите пароль</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Создать аккаунт</button>
+                    </div>
+                </form>
+                <hr>
+                <p class="text-center small mb-0">
+                    Уже зарегистрированы?
+                    <a href="{{ url_for('auth.login') }}">Войти</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

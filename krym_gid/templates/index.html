@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — Крым Гид{% endblock %}
+
+{% block content %}
+<div class="hero-box p-4 mb-4">
+    <h1 class="h3 mb-2">Информационный каталог «Крым Гид»</h1>
+    <p class="text-muted mb-3">
+        Справочник интересных мест Крыма: природные, исторические и архитектурные объекты.
+        Всего объектов в базе: <strong>{{ total_count }}</strong>.
+    </p>
+
+    <form action="{{ url_for('catalog.list_attractions') }}" method="get" class="row g-2 mb-3">
+        <div class="col-md-9">
+            <input type="text" name="q" class="form-control" placeholder="Поиск по названию, городу или ключевым словам (например: дворец, Ялта, скала)...">
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary">Найти в каталоге</button>
+        </div>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('catalog.list_attractions') }}" class="btn btn-outline-secondary btn-sm">Все объекты</a>
+        {% for cat in categories %}
+        <a href="{{ url_for('catalog.list_attractions', category_slug=cat.slug) }}" class="btn btn-outline-primary btn-sm">
+            {{ cat.name }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Популярные направления</h2>
+<div class="row g-3">
+    {% for item in featured_attractions %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <div class="mb-2">
+                    <span class="badge bg-secondary">{{ item.category.name }}</span>
+                    <span class="badge bg-light text-dark border">{{ item.access_type }}</span>
+                </div>
+                <h3 class="h5 card-title">{{ item.name }}</h3>
+                <p class="text-muted small mb-2">Регион: {{ item.region }}</p>
+                <p class="card-text small flex-grow-1">{{ item.short_description }}</p>
+                <a href="{{ url_for('catalog.detail', attraction_id=item.id) }}" class="btn btn-sm btn-outline-primary mt-2">
+                    Подробнее
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

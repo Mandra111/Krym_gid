@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Аналитика популярности — Крым Гид{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Аналитика популярности объектов</h1>
+<p class="text-muted small mb-4">
+    Статистика формируется в реальном времени на основе данных SQLite при просмотре страниц каталога.
+</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-center p-3">
+            <div class="text-muted small">Объектов в базе</div>
+            <div class="h3 mb-0">{{ total_attractions }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center p-3">
+            <div class="text-muted small">Всего просмотров</div>
+            <div class="h3 mb-0">{{ total_views }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center p-3">
+            <div class="text-muted small">Добавлений в Избранное</div>
+            <div class="h3 mb-0">{{ total_favorites }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center p-3">
+            <div class="text-muted small">Пользователей</div>
+            <div class="h3 mb-0">{{ total_users }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header fw-bold">Топ-10 просматриваемых достопримечательностей</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Объект</th>
+                                <th>Категория</th>
+                                <th class="text-end">Просмотры</th>
+                                <th style="width: 25%;">Шкала</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in top_attractions %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <a href="{{ url_for('catalog.detail', attraction_id=row.attraction.id) }}"
+                                       class="text-decoration-none">
+                                        {{ row.attraction.name }}
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary">{{ row.attraction.category.name }}</span></td>
+                                <td class="text-end fw-bold">{{ row.views }}</td>
+                                <td>
+                                    <div class="progress" style="height: 10px;">
+                                        <div class="progress-bar" role="progressbar"
+                                             style="width: {{ row.percent }}%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header fw-bold">Распределение по категориям</div>
+            <div class="card-body">
+                {% for cat in category_distribution %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>
+                            <strong>{{ cat.name }}</strong>
+                            ({{ cat.objects_count }} об. / просмотров: {{ cat.views_count }})
+                        </span>
+                        <span>{{ cat.share_percent }}%</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             style="width: {{ cat.share_percent }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header fw-bold">Распределение по типу доступа</div>
+            <div class="card-body">
+                {% for acc in access_distribution %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span><strong>{{ acc.access_type }}</strong> ({{ acc.count }} об.)</span>
+                        <span>{{ acc.percent }}%</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-info" role="progressbar"
+                             style="width: {{ acc.percent }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
